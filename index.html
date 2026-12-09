@@ -1,12 +1,309 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>크레페 스타일 로비</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <style>
+    :root {
+      --purple: #7b3fc4;
+      --purple-soft: #f3eafd;
+      --text: #1c1b22;
+      --muted: #8a8794;
+      --line: #ececf1;
+      --radius: 28px;
+      --max: 1180px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Pretendard", -apple-system, "Noto Sans KR", sans-serif;
+      color: var(--text);
+      background: #fff;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; border: 0; background: none; cursor: pointer; color: inherit; }
+    :focus-visible { outline: 3px solid var(--purple); outline-offset: 3px; }
+
+    /* ---------- 헤더 ---------- */
+    .header {
+      max-width: var(--max); margin: 0 auto; padding: 22px 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .logo { font-size: 30px; font-weight: 900; letter-spacing: 1px; display: flex; align-items: center; gap: 8px; }
+    .header-right { display: flex; align-items: center; gap: 20px; }
+    .search {
+      display: flex; align-items: center; gap: 8px;
+      width: 340px; max-width: 46vw; padding: 0 16px; height: 46px;
+      border: 1px solid var(--line); border-radius: 999px; background: #fff;
+    }
+    .search input { flex: 1; border: 0; outline: 0; font: inherit; font-size: 14px; min-width: 0; }
+    .search:focus-within { border-color: var(--purple); }
+    .icon-btn { font-size: 22px; line-height: 1; }
+    .login { color: var(--purple); font-weight: 700; font-size: 17px; }
+
+    /* ---------- 히어로 (유행 타입 + 콜라주) ---------- */
+    .hero {
+      max-width: var(--max); margin: 8px auto 0; padding: 0 24px;
+      display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px; height: 460px;
+    }
+    .trend {
+      position: relative; overflow: hidden; border-radius: var(--radius);
+      padding: 44px 48px 32px; display: flex; flex-direction: column;
+      transition: background .4s, color .4s;
+    }
+    .trend-label { font-size: 16px; font-weight: 700; opacity: .75; }
+    .trend-title { font-size: 52px; font-weight: 900; line-height: 1.15; margin: 14px 0 12px; max-width: 70%; letter-spacing: -1px; }
+    .trend-desc { font-size: 17px; line-height: 1.55; max-width: 58%; opacity: .85; }
+    .trend-art { position: absolute; right: 34px; top: 70px; font-size: 190px; line-height: 1; filter: drop-shadow(0 12px 16px rgba(0,0,0,.14)); transition: transform .4s; }
+    .trend-tags { display: flex; gap: 8px; margin-top: 18px; flex-wrap: wrap; }
+    .trend-tags span { background: rgba(255,255,255,.6); padding: 6px 13px; border-radius: 999px; font-size: 14px; font-weight: 600; color: #3b2a55; }
+    .trend-tabs { display: flex; gap: 8px; margin-top: auto; flex-wrap: wrap; }
+    .trend-tab {
+      padding: 9px 16px; border-radius: 999px; font-size: 14px; font-weight: 700;
+      background: rgba(255,255,255,.45); transition: background .2s;
+    }
+    .trend-tab[aria-selected="true"] { background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.1); }
+
+    .collage {
+      display: grid; gap: 12px;
+      grid-template-columns: repeat(6, 1fr); grid-template-rows: auto repeat(5, 1fr);
+    }
+    .collage-head { grid-column: 1 / 7; display: flex; align-items: baseline; justify-content: space-between; padding: 2px 4px 0; }
+    .collage-head strong { font-size: 22px; font-weight: 800; }
+    .collage-head span { font-size: 14px; color: var(--muted); }
+    .tile {
+      border-radius: 22px; padding: 18px 20px; position: relative; overflow: hidden;
+      display: flex; flex-direction: column; justify-content: flex-end; transition: transform .15s;
+    }
+    .tile:hover { transform: translateY(-3px); }
+    .tile b { font-size: 17px; font-weight: 800; position: relative; }
+    .tile small { font-size: 13px; opacity: .7; position: relative; margin-top: 2px; }
+    .tile .em { position: absolute; top: 10px; right: 14px; font-size: 54px; line-height: 1; }
+    .t1 { grid-column: 1 / 4; grid-row: 2 / 5; background: #ffe0ea; }
+    .t1 .em { font-size: 96px; top: 18px; right: 18px; }
+    .t2 { grid-column: 4 / 7; grid-row: 2 / 4; background: #d9ecff; }
+    .t3 { grid-column: 4 / 7; grid-row: 4 / 7; background: #fff0c9; }
+    .t3 .em { font-size: 80px; }
+    .t4 { grid-column: 1 / 4; grid-row: 5 / 7; background: #dff6e6; }
+
+    /* ---------- 카테고리 ---------- */
+    .categories {
+      display: flex; justify-content: center; flex-wrap: wrap; gap: 22px;
+      max-width: var(--max); margin: 36px auto 0; padding: 0 24px;
+    }
+    .cat { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 92px; font-size: 15px; }
+    .cat-icon {
+      width: 90px; height: 90px; border-radius: 24px; background: #f6f5f8;
+      display: grid; place-items: center; font-size: 40px; transition: transform .15s, background .15s;
+    }
+    .cat:hover .cat-icon { transform: translateY(-4px); background: var(--purple-soft); }
+    .cat.special .cat-icon { background: linear-gradient(135deg, #ffd8a8, #c8b6ff, #9be7d4); }
+    .cat.tmm .cat-icon { background: #1fc96e; color: #fff; font-size: 22px; font-weight: 900; }
+
+    /* ---------- 카드 섹션 ---------- */
+    .section { max-width: var(--max); margin: 80px auto 120px; padding: 0 24px; }
+    .section h3 { font-size: 30px; font-weight: 800; margin-bottom: 26px; }
+    .cards { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+    .card { display: block; }
+    .thumb {
+      aspect-ratio: 1 / 1; border: 1px solid var(--line); border-radius: 6px;
+      display: grid; place-items: center; font-size: 72px; overflow: hidden;
+      transition: transform .15s;
+    }
+    .card:hover .thumb { transform: scale(1.02); }
+    .artist { display: flex; align-items: center; gap: 8px; margin: 12px 0 6px; font-size: 14px; color: var(--muted); }
+    .avatar { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; background: var(--purple-soft); }
+    .title { font-size: 17px; font-weight: 700; margin-bottom: 10px; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tag { font-size: 13px; padding: 5px 11px; border-radius: 999px; background: #f5f3f8; color: #6f6a7c; }
+    .tag.main { background: var(--purple-soft); color: var(--purple); }
+
+    /* ---------- 도움센터 ---------- */
+    .help {
+      position: fixed; left: 24px; bottom: 24px; z-index: 10;
+      display: flex; align-items: center; gap: 8px; padding: 16px 22px;
+      background: #d8c3ee; border-radius: 999px; font-weight: 700; font-size: 17px;
+      box-shadow: 0 6px 18px rgba(80, 40, 120, .22);
+    }
+
+    /* ---------- 반응형 ---------- */
+    @media (max-width: 1000px) {
+      .cards { grid-template-columns: repeat(3, 1fr); }
+      .hero { grid-template-columns: 1fr; height: auto; }
+      .collage { grid-template-columns: repeat(2, 1fr); grid-template-rows: auto; grid-auto-rows: 170px; }
+      .collage-head { grid-column: 1 / 3; }
+      .t1, .t2, .t3, .t4 { grid-column: auto; grid-row: auto; }
+      .trend { min-height: 420px; }
+    }
+    @media (max-width: 640px) {
+      .cards { grid-template-columns: repeat(2, 1fr); }
+      .trend { padding: 28px 26px 22px; min-height: 380px; }
+      .trend-title { font-size: 34px; max-width: 80%; }
+      .trend-desc { max-width: 100%; font-size: 15px; }
+      .trend-art { font-size: 90px; top: 24px; right: 20px; }
+      .collage { grid-template-columns: repeat(2, 1fr); grid-template-rows: auto; grid-auto-rows: 150px; }
+      .collage-head { grid-column: 1 / 3; }
+      .t1, .t2, .t3, .t4 { grid-column: auto; grid-row: auto; }
+      .header-right { gap: 12px; }
+      .cat, .cat-icon { width: 72px; }
+      .cat-icon { height: 72px; font-size: 32px; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+  </style>
 </head>
 <body>
-    <div style="background-color: rgb(180, 240, 255); height: 100vh;">
 
+  <header class="header">
+    <a href="#" class="logo">🥞 CREPE</a>
+    <div class="header-right">
+      <label class="search">
+        <span>🔍</span>
+        <input type="search" id="searchInput" placeholder="키워드, 태그, 커미션주 검색">
+      </label>
+      <button class="icon-btn" id="shuffleBtn" aria-label="랜덤 섞기" title="랜덤 섞기">🔀</button>
+      <a href="#" class="login">로그인</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- 히어로 -->
+    <section class="hero" aria-label="추천 커미션">
+      <article class="trend" id="trend" aria-live="polite">
+        <span class="trend-label">최근에 유행하는 커미션 타입</span>
+        <h2 class="trend-title" id="trendTitle"></h2>
+        <p class="trend-desc" id="trendDesc"></p>
+        <div class="trend-tags" id="trendTags"></div>
+        <div class="trend-tabs" id="trendTabs" role="tablist"></div>
+        <span class="trend-art" id="trendArt" aria-hidden="true"></span>
+      </article>
+
+      <div class="collage">
+        <div class="collage-head"><strong>이런 건 어떠세요?</strong><span>새로 올라온 커미션</span></div>
+        <a href="#" class="tile t1"><span class="em">🐱</span><b>고양이 모에화</b><small>최애캐를 고양이로 변신</small></a>
+        <a href="#" class="tile t2"><span class="em">🪪</span><b>프로필 아이콘</b><small>SNS용 원형 아이콘</small></a>
+        <a href="#" class="tile t3"><span class="em">🧸</span><b>키링 굿즈 도안</b><small>아크릴 키링 제작용</small></a>
+        <a href="#" class="tile t4"><span class="em">🎧</span><b>플레이리스트</b><small>내 캐릭터의 테마곡</small></a>
+      </div>
+    </section>
+
+    <!-- 카테고리 -->
+    <nav class="categories" id="categories" aria-label="카테고리"></nav>
+
+    <!-- 카드 -->
+    <section class="section">
+      <h3>숨은 맛집 리스트</h3>
+      <div class="cards" id="cards"></div>
+    </section>
+  </main>
+
+  <button class="help">❔ 도움센터</button>
+
+  <script>
+    /* ---------- 데이터 (여기만 고치면 내용이 바뀌어요) ---------- */
+    const categories = [
+      { icon: "🪶", name: "글" },
+      { icon: "🎨", name: "그림" },
+      { icon: "🧸", name: "수공예" },
+      { icon: "🖋️", name: "디자인" },
+      { icon: "🔮", name: "점술" },
+      { icon: "🎵", name: "사운드" },
+      { icon: "💡", name: "기타" },
+      { icon: "🎩", name: "구해요", cls: "special" },
+      { icon: "TMM", name: "TMM", cls: "tmm" },
+    ];
+
+    const works = [
+      { artist: "모레",   title: "캐릭터 설정표 타입",   emoji: "🧚", bg: "#e7defa", tags: ["그림", "SD", "전신", "캐릭터디자인"] },
+      { artist: "유영",   title: "(7.0)당일마감 SD 커미션", emoji: "🍬", bg: "#ffe3ee", tags: ["그림", "SD", "빠른마감", "그림커미션"] },
+      { artist: "치치큐", title: "힐끗 힐끗 SD 흉상 GIF", emoji: "☕", bg: "#ffeaf3", tags: ["그림", "SD", "그림커미션", "흉상"] },
+      { artist: "에밀",   title: "0.1 남캐 샘플 구합니당", emoji: "🌿", bg: "#fff6dd", tags: ["그림", "LD", "샘플"] },
+      { artist: "코코볼", title: "당일마감 낙서 커미션",   emoji: "✏️", bg: "#26242b", tags: ["그림", "낙서", "당일마감"] },
+    ];
+
+    /* ---------- 렌더링 ---------- */
+    const catBox = document.getElementById("categories");
+    catBox.innerHTML = categories.map(c => `
+      <a href="#" class="cat ${c.cls || ""}">
+        <span class="cat-icon">${c.icon}</span><span>${c.name}</span>
+      </a>`).join("");
+
+    const cardBox = document.getElementById("cards");
+    function renderCards(list) {
+      if (!list.length) {
+        cardBox.innerHTML = `<p style="grid-column:1/-1;color:var(--muted)">검색 결과가 없어요. 다른 키워드로 찾아보세요.</p>`;
+        return;
+      }
+      cardBox.innerHTML = list.map(w => `
+        <a href="#" class="card">
+          <div class="thumb" style="background:${w.bg}">${w.emoji}</div>
+          <div class="artist"><span class="avatar">${w.artist[0]}</span>${w.artist}</div>
+          <div class="title">${w.title}</div>
+          <div class="tags">${w.tags.map((t, i) => `<span class="tag ${i === 0 ? "main" : ""}">#${t}</span>`).join("")}</div>
+        </a>`).join("");
+    }
+    renderCards(works);
+
+    /* ---------- 검색 / 섞기 ---------- */
+    document.getElementById("searchInput").addEventListener("input", e => {
+      const q = e.target.value.trim().toLowerCase();
+      renderCards(works.filter(w =>
+        [w.artist, w.title, ...w.tags].join(" ").toLowerCase().includes(q)));
+    });
+    document.getElementById("shuffleBtn").addEventListener("click", () => {
+      renderCards([...works].sort(() => Math.random() - 0.5));
+    });
+
+    /* ---------- 유행 커미션 타입 (자동 전환 + 탭) ---------- */
+    const trends = [
+      { name: "SD 흉상 GIF", art: "🐻", bg: "#f1e4ff", color: "#2d1b4e",
+        desc: "작고 둥근 캐릭터가 살짝 움직이는 짧은 GIF. 프로필과 방송 화면에 잘 어울려요.",
+        tags: ["#SD", "#GIF", "#흉상"] },
+      { name: "당일마감 낙서", art: "✏️", bg: "#ffe9c7", color: "#3d2a10",
+        desc: "오늘 신청하면 오늘 받는 가벼운 러프 스케치. 부담 없이 시작하기 좋아요.",
+        tags: ["#낙서", "#당일마감", "#러프"] },
+      { name: "캐릭터 설정표", art: "🧚", bg: "#d8ecff", color: "#12304f",
+        desc: "머리색, 눈, 옷 변형까지 한 장에 정리하는 자캐 레퍼런스 시트.",
+        tags: ["#설정표", "#전신", "#캐릭터디자인"] },
+      { name: "플레이리스트 커미션", art: "🎧", bg: "#d9f5e3", color: "#12392a",
+        desc: "내 캐릭터나 관계를 위한 곡 모음. 사운드 카테고리에서 새로 늘고 있어요.",
+        tags: ["#사운드", "#플레이리스트"] },
+    ];
+
+    const trendBox = document.getElementById("trend");
+    const tTitle = document.getElementById("trendTitle");
+    const tDesc = document.getElementById("trendDesc");
+    const tTags = document.getElementById("trendTags");
+    const tArt = document.getElementById("trendArt");
+    const tTabs = document.getElementById("trendTabs");
+    let current = 0;
+
+    tTabs.innerHTML = trends.map((t, i) =>
+      `<button class="trend-tab" role="tab" data-i="${i}">${t.name}</button>`).join("");
+    const tabBtns = [...tTabs.children];
+
+    function showTrend(i) {
+      const t = trends[i];
+      current = i;
+      trendBox.style.background = t.bg;
+      trendBox.style.color = t.color;
+      tTitle.textContent = t.name;
+      tDesc.textContent = t.desc;
+      tTags.innerHTML = t.tags.map(x => `<span>${x}</span>`).join("");
+      tArt.textContent = t.art;
+      tArt.style.transform = "rotate(-6deg) scale(1.04)";
+      setTimeout(() => (tArt.style.transform = ""), 400);
+      tabBtns.forEach((b, n) => b.setAttribute("aria-selected", n === i));
+    }
+    tabBtns.forEach((b, i) => b.addEventListener("click", () => showTrend(i)));
+    showTrend(0);
+
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const start = () => setInterval(() => showTrend((current + 1) % trends.length), 5000);
+      let timer = start();
+      trendBox.addEventListener("pointerenter", () => clearInterval(timer));
+      trendBox.addEventListener("pointerleave", () => (timer = start()));
+    }
+  </script>
 </body>
 </html>
